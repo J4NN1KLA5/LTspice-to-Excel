@@ -1,0 +1,136 @@
+/* LTspice to Excel (Web) – Optik wie die Windows-Fassung. Copyright (c) 2026 J4NN1KLA5 */
+:root { --accent: #2F6FEB; --accent-dark: #2459C4; --line: #D5DAE3; --line-hover: #AEB7C4; --muted: #6B7280; --faint: #9CA3AF; --text: #1F2937; --heading: #111827;
+  --bg: #F3F5F9; --card: #fff; --card-line: #E3E7EE; --input: #fff; --disabled: #F3F4F6; --drop-line: #A9B4C4; --drop-over: #F2F6FE; --check-line: #B6BFCC;
+  --soft: #EEF3FD; --soft-hover: #E0EAFC; --soft-text: var(--accent); --scroll: #C9CFD8; --focus: #BFD3FA; --link: var(--accent); }
+/* Dunkles Design: nur die Farben, die Vorschau (Canvas) zeichnet ihren weißen Hintergrund selbst und bleibt hell wie in Excel */
+html[data-theme=dark] { color-scheme: dark; --line: #374151; --line-hover: #4B5563; --muted: #9CA3AF; --faint: #7C8798; --text: #E5E7EB; --heading: #F3F4F6;
+  --bg: #111827; --card: #1A2231; --card-line: #2A3445; --input: #111827; --disabled: #1F2937; --drop-line: #475569; --drop-over: #1B2A47; --check-line: #4B5563;
+  --soft: #1E2B47; --soft-hover: #26375A; --soft-text: #8AB4FF; --scroll: #374151; --focus: #2F4E8A; --link: #8AB4FF; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.app { display: flex; flex-direction: column; height: 100vh; padding: 18px 22px 16px; }
+.muted { color: var(--muted); margin: 0; }
+
+.top { display: flex; align-items: center; gap: 14px; margin: 0 0 18px 2px; }
+.top h1 { font-size: 22px; font-weight: 600; color: var(--heading); margin: 0; line-height: 1.25; }
+
+.main { flex: 1; min-height: 0; display: grid; grid-template-columns: 430px 1fr; gap: 20px; }
+.side { overflow-y: auto; padding-right: 10px; scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+.side::-webkit-scrollbar { width: 10px; }
+.side::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 4px; border: 2px solid var(--bg); }
+
+.card { background: var(--card); border: 1px solid var(--card-line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+.card h3 { font-size: 13px; font-weight: 600; margin: 0; }
+.lbl { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+p.lbl { margin-top: 6px; }
+
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 118px; margin-bottom: 12px;
+  background: var(--card); border: 1.5px dashed var(--drop-line); border-radius: 12px; cursor: pointer; text-align: center; padding: 0 16px; }
+.drop svg { margin-bottom: 5px; }
+.drop strong { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drop span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drop:hover, .drop:focus-visible { border-color: var(--accent); outline: none; }
+.drop.over, body.dragging .drop { border-color: var(--accent); background: var(--drop-over); }
+
+input[type=text], select { width: 100%; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--input); color: var(--text);
+  font: inherit; padding: 0 9px; outline: none; }
+input[type=text]:hover, select:hover { border-color: var(--line-hover); }
+input[type=text]:focus, select:focus { border-color: var(--accent); }
+input[type=text]:disabled, select:disabled { background: var(--disabled); color: var(--faint); }
+input.err { border-color: #DC2626 !important; }
+select { appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer;
+  background: var(--input) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1,1 L5.5,5.5 L10,1' fill='none' stroke='%236B7280' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center; }
+select:disabled { opacity: .45; cursor: default; }
+
+.subhead { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.row2 { display: grid; grid-template-columns: 1fr 96px; gap: 10px; margin-top: 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; }
+.line { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.line:first-of-type { margin-top: 0; }
+.w110 { width: 110px; } .w190 { width: 190px; }
+.pmax { display: flex; align-items: center; gap: 8px; } .pmax input { width: 140px; }
+
+.check { display: flex; align-items: flex-start; gap: 9px; margin-top: 8px; cursor: pointer; user-select: none; }
+.check input { appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--check-line); border-radius: 4px; background: var(--input); cursor: pointer; display: grid; place-content: center; }
+.check input:checked { background: var(--accent); border-color: var(--accent); }
+.check input:checked::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.check input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.check input:disabled { opacity: .35; cursor: default; } .check input:disabled + span { color: var(--faint); }
+.checks .check { margin-top: 6px; }
+
+button { font: inherit; cursor: pointer; border: 0; }
+button.small { background: var(--soft); color: var(--soft-text); font-weight: 600; font-size: 12px; height: 28px; padding: 0 12px; border-radius: 6px; }
+button.small:hover { background: var(--soft-hover); }
+button.primary { background: var(--accent); color: #fff; font-weight: 600; height: 40px; padding: 0 18px; border-radius: 8px; min-width: 200px; }
+button.primary:hover { background: var(--accent-dark); }
+button.primary:disabled { opacity: .45; cursor: default; background: var(--accent); }
+
+.preview { position: relative; margin: 0; padding: 10px; min-height: 0; }
+.preview canvas { width: 100%; height: 100%; display: block; border-radius: 6px; }
+.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--faint); text-align: center; padding: 20px; }
+.empty strong { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.empty small { margin-top: 14px; font-size: 12px; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 16px; }
+.status { min-width: 0; }
+#Status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#Status.bad { color: #DC2626; } #Status.ok { color: #15803D; }
+html[data-theme=dark] #Status.bad { color: #F87171; } html[data-theme=dark] #Status.ok { color: #4ADE80; }
+.legal { color: var(--faint); font-size: 11px; margin-top: 3px; }
+.legal a { color: inherit; text-decoration: none; }
+.legal a:hover { color: var(--muted); }
+.legal svg { width: 11px; height: 11px; fill: currentColor; vertical-align: -1px; margin-right: 4px; }
+.actions { display: flex; align-items: center; gap: 18px; flex: none; }
+.hint { color: var(--muted); font-size: 12px; }
+
+/* oben rechts: Installieren-Knopf (falls angeboten) und daneben ganz außen der Hell/Dunkel-Regler */
+.install { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 12px; text-align: right; }
+.install .hint { display: block; max-width: 260px; }
+.theme { position: relative; flex: none; width: 52px; height: 28px; padding: 0; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+.theme:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.theme .knob { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.theme[aria-checked=true] .knob { transform: translateX(24px); }
+.theme svg { position: absolute; z-index: 1; top: 6px; width: 14px; height: 14px; fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme .sun { left: 6px; } .theme .moon { right: 6px; }
+.theme[aria-checked=false] .sun, .theme[aria-checked=true] .moon { stroke: var(--soft-text); }
+@media (prefers-reduced-motion: reduce) { .theme .knob { transition: none; } }
+
+/* Tablets und Handys: Eingaben mindestens 16 px, sonst zoomt iOS beim Antippen hinein */
+@media (pointer: coarse) {
+  input, select, button { font-size: 16px; }
+}
+
+/* Handy und schmale Fenster: untereinander statt nebeneinander */
+@media (max-width: 960px) {
+  .app { height: auto; min-height: 100vh; padding: 14px 12px; }
+  /* Regler bleibt oben rechts neben dem Titel, Installieren rutscht in eine eigene Zeile darunter */
+  .top { flex-wrap: wrap; }
+  .top > div:nth-child(2) { flex: 1; min-width: 0; }
+  .install { display: contents; }
+  #BtnInstall, #InstallHint { order: 1; width: 100%; max-width: none; text-align: center; }
+  .main { display: flex; flex-direction: column; }
+  .side { overflow: visible; padding-right: 0; }
+  .preview { height: 70vw; min-height: 320px; order: -1; margin-bottom: 0; }
+  .side { order: 0; }
+  .foot { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+  .actions { flex-direction: column; align-items: stretch; gap: 8px; }
+  .hint { text-align: center; }
+  #Status { white-space: normal; }
+}
+
+/* Rechtstexte */
+.doc { max-width: 760px; margin: 0 auto; padding: 28px 22px 40px; }
+.doc .card { padding: 22px 26px; }
+.doc h1 { font-size: 22px; font-weight: 600; margin: 0 0 14px; }
+.doc h2 { font-size: 15px; margin: 22px 0 6px; }
+.doc p, .doc li { font-size: 14px; line-height: 1.6; }
+.doc a { color: var(--link); }
+.doc .back { display: inline-block; margin-bottom: 14px; color: var(--link); text-decoration: none; font-weight: 600; }
+.doc .legal { margin-top: 18px; text-align: center; }
+.lbl.gap { margin-top: 12px; }
+[hidden] { display: none !important; }
+.preview { min-width: 0; }
+.preview canvas { position: absolute; left: 10px; top: 10px; }
+.sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }

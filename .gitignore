@@ -1,0 +1,22 @@
+# Persönliche Angaben für Impressum und Datenschutz – nie veröffentlichen
+web/Impressum-Angaben.txt
+
+# Messdaten und erzeugte Dateien
+*.txt
+!web/Impressum-Angaben.beispiel.txt
+*.raw
+*.csv
+*.xlsx
+*.pdf
+
+# Build-Ausgaben (die fertige exe liegt bewusst unter windows/)
+*.pdb
+obj/
+bin/
+
+# System und Editoren
+.DS_Store
+Thumbs.db
+desktop.ini
+.vs/
+.vscode/

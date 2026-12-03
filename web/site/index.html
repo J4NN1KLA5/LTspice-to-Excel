@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTspice to Excel</title>
+<meta name="description" content="Textexport aus LTspice als formatiertes Excel-Punktdiagramm – läuft komplett im Browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#F3F5F9">
+<script src="theme.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LTspice→Excel">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="icon.svg" class="logo" alt="" width="42" height="42">
+    <div>
+      <h1>LTspice to Excel</h1>
+      <p class="muted">Textexport aus LTspice als formatiertes Excel-Punktdiagramm</p>
+    </div>
+    <div class="install">
+      <button type="button" class="small" id="BtnInstall" hidden>Als App installieren</button>
+      <span id="InstallHint" class="hint" hidden></span>
+      <button type="button" class="theme" id="BtnTheme" role="switch" aria-checked="false" aria-label="Dunkles Design" title="Hell / Dunkel">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12,2v2M12,20v2M2,12h2M20,12h2M4.9,4.9l1.4,1.4M17.7,17.7l1.4,1.4M4.9,19.1l1.4-1.4M17.7,6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20,14.5A8,8,0,0,1,9.5,4,8,8,0,1,0,20,14.5Z"/></svg>
+        <span class="knob"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="side" aria-label="Einstellungen">
+      <label class="drop" id="DropZone" tabindex="0">
+        <input type="file" id="FileInput" class="sr" accept=".txt,text/plain" tabindex="-1">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,16 L12,3 M7,8 L12,3 L17,8 M4,15 L4,20 L20,20 L20,15" fill="none" stroke="#2F6FEB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong id="DropTitle">Textdatei hierher ziehen</strong>
+        <span id="DropSub" class="muted">oder klicken, um eine Datei auszuwählen</span>
+      </label>
+
+      <div class="card">
+        <h2>Werte</h2>
+        <label class="lbl" for="XCol">X-Achse (waagerecht)</label>
+        <select id="XCol" disabled></select>
+        <div class="lbl gap">Y-Achse (senkrecht) – eine oder mehrere Größen</div>
+        <div id="YCols" class="checks"></div>
+        <p id="StepInfo" class="lbl" hidden></p>
+      </div>
+
+      <div class="card">
+        <h2>Diagramm</h2>
+        <label class="lbl" for="TitleBox">Titel</label>
+        <input id="TitleBox" type="text">
+
+        <div class="subhead"><h3>X-Achse</h3><button type="button" class="small" id="XAuto">Automatisch</button></div>
+        <div class="row2">
+          <div><label class="lbl" for="XLabel">Beschriftung</label><input id="XLabel" type="text"></div>
+          <div><label class="lbl" for="XUnit">Einheit</label><select id="XUnit"></select></div>
+        </div>
+        <div class="row3">
+          <div><label class="lbl" for="XMin">Minimum</label><input id="XMin" type="text" inputmode="decimal"></div>
+          <div><label class="lbl" for="XMax">Maximum</label><input id="XMax" type="text" inputmode="decimal"></div>
+          <div><label class="lbl" for="XStep">Hauptschritt</label><input id="XStep" type="text" inputmode="decimal"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="XLog"><span>Logarithmisch (z. B. Frequenz)</span></label>
+
+        <div class="subhead"><h3>Y-Achse</h3><button type="button" class="small" id="YAuto">Automatisch</button></div>
+        <div class="row2">
+          <div><label class="lbl" for="YLabel">Beschriftung</label><input id="YLabel" type="text"></div>
+          <div><label class="lbl" for="YUnit">Einheit</label><select id="YUnit"></select></div>
+        </div>
+        <div class="row3">
+          <div><label class="lbl" for="YMin">Minimum</label><input id="YMin" type="text" inputmode="decimal"></div>
+          <div><label class="lbl" for="YMax">Maximum</label><input id="YMax" type="text" inputmode="decimal"></div>
+          <div><label class="lbl" for="YStep">Hauptschritt</label><input id="YStep" type="text" inputmode="decimal"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="YLog"><span>Logarithmisch</span></label>
+      </div>
+
+      <div class="card">
+        <h2>Darstellung</h2>
+        <div class="line"><label for="PointSize">Punktgröße</label><select id="PointSize" class="w110"></select></div>
+        <div class="line"><label for="Density">Punktdichte</label><select id="Density" class="w190"></select></div>
+        <p class="lbl">Beim Ausdünnen liegen die Punkte gleichmäßig auf der Kennlinie. Die Tabelle enthält trotzdem alle Messwerte.</p>
+        <label class="check"><input type="checkbox" id="MinorGrid"><span>Feines Hilfsgitter</span></label>
+        <label class="check"><input type="checkbox" id="LegendBox" checked><span>Legende anzeigen</span></label>
+      </div>
+
+      <div class="card">
+        <h2>Auswertung</h2>
+        <label class="lbl" for="PmaxBox">Maximale Leistung Pmax für die Leistungshyperbel (leer = keine)</label>
+        <div class="pmax"><input id="PmaxBox" type="text" inputmode="decimal"><span>W</span></div>
+        <label class="check"><input type="checkbox" id="TangentBox"><span>Schleusenspannung per Tangente ermitteln</span></label>
+        <p id="ExtraInfo" class="lbl" hidden></p>
+      </div>
+    </section>
+
+    <section class="card preview" aria-label="Vorschau">
+      <canvas id="Plot" hidden></canvas>
+      <div id="PreviewEmpty" class="empty">
+        <strong>Vorschau</strong>
+        <span>Exportieren Sie in LTspice über Rechtsklick → File → Export data as text</span>
+        <span>und ziehen Sie die Textdatei in dieses Fenster.</span>
+        <small>Die Datei wird nur in Ihrem Browser verarbeitet und nicht hochgeladen.</small>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="status">
+      <div id="Status">Bereit.</div>
+      <div class="legal">
+        <a href="https://github.com/J4NN1KLA5" target="_blank" rel="noopener">© 2026 J4NN1KLA5</a>
+        · <a href="impressum.html">Impressum</a>
+        · <a href="datenschutz.html">Datenschutz</a>
+        · <a href="haftung.html">Haftungsausschluss</a>
+        · <a href="https://github.com/J4NN1KLA5/LTspice-to-Excel" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Quellcode</a>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="hint">Ergebnisse ohne Gewähr – bitte selbst prüfen.</span>
+      <button type="button" class="primary" id="BtnCreate" disabled>Excel-Datei erstellen</button>
+    </div>
+  </footer>
+</div>
+<script src="kern.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

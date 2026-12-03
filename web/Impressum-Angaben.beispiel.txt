@@ -1,0 +1,11 @@
+# Angaben für Impressum und Datenschutzerklärung der Webseite
+# Bitte jeweils hinter dem Doppelpunkt eintragen, speichern (Strg+S) und das Fenster schließen.
+# Pflicht: echter Vor- und Nachname, Postanschrift (kein Postfach), E-Mail-Adresse zur Kontaktaufnahme.
+# Freiwillig: Adresszusatz, z. B. die c/o-Zeile eines Impressum-Service (dann dessen Anschrift darunter).
+# Als Impressum-Angaben.txt speichern. Die ausgefüllte Datei ist per .gitignore ausgeschlossen.
+
+Name: 
+Adresszusatz: 
+Straße und Hausnummer: 
+PLZ und Ort: 
+E-Mail: 
